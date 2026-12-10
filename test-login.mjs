@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import worker from './worker/index.js';
+const base='https://test.example';
+const anon=await (await worker.fetch(new Request(base),{})).text();
+assert(anon.includes('href="/signin-with-chatgpt?return_to=%2F"'),'anonymous visitors need a real login link');
+assert(anon.includes('id="app" hidden'),'analysis UI must wait for login');
+const signed=await (await worker.fetch(new Request(base,{headers:{'oai-authenticated-user-id':'another-chatgpt-user'}}),{})).text();
+assert(signed.includes('id="app" >'),'any authenticated ChatGPT user should see analysis UI');
+assert(signed.includes('id="login-panel" hidden'),'signed-in users do not need the login panel');
+const session=await (await worker.fetch(new Request(base+'/api/session'),{})).json();assert.equal(session.signedIn,false);
+const authed=await (await worker.fetch(new Request(base+'/api/session',{headers:{'oai-authenticated-user-id':'other-user'}}),{})).json();assert.equal(authed.signedIn,true);
+const response=await worker.fetch(new Request(base+'/api/analyze',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({title:'x'})}),{});assert.equal(response.status,401);
+const source=await (await worker.fetch(new Request(base+'/api/samples'),{})).json();assert(source.error);
+assert(signed.includes("jd-task3-history-v2:"),'records must be scoped to signed-in account');
+console.log('Login UI, any-user sign-in, per-user history, anonymous API protection passed.');

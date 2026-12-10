@@ -1,0 +1,5 @@
+import http from 'node:http';import worker from '../worker/index.js';
+const port=Number(process.env.PORT||8787),base='http://127.0.0.1:'+port;
+http.createServer(async(req,res)=>{try{const chunks=[];for await(const c of req)chunks.push(c);const headers=new Headers(req.headers);headers.delete('oai-authenticated-user-id');headers.delete('oai-authenticated-user-email');
+// Loopback-only development identity; never deploy this adapter publicly.
+headers.set('oai-authenticated-user-id','local-demo');const request=new Request(base+req.url,{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});const response=await worker.fetch(request,{MODEL_KEY:process.env.MODEL_KEY,MODEL_BASE:process.env.MODEL_BASE});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));}catch{res.writeHead(500);res.end('Local request failed');}}).listen(port,'127.0.0.1',()=>console.log('Local development only: '+base));

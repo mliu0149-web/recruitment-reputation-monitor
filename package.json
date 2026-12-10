@@ -1,0 +1,11 @@
+{
+  "name": "recruitment-reputation-monitor",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/dev-server.mjs",
+    "test": "node test-worker.mjs && node test-login.mjs && node test-case-search.mjs && node test-batch.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}

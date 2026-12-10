@@ -1,0 +1,17 @@
+{
+  "source": "2026-12-09，读取Brave中原看板可见的三条用户标注；未将自动推断记为人工核实",
+  "examples": {
+    "GD-001": {
+      "sentiment": "负面",
+      "human_review": "已通过"
+    },
+    "GD-002": {
+      "sentiment": "正面",
+      "human_review": "已通过"
+    },
+    "GD-003": {
+      "sentiment": "中性",
+      "human_review": "已通过"
+    }
+  }
+}

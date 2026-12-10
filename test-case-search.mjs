@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import worker from './worker/index.js';
+const h=await fs.readFile('page.html','utf8'),source=h.slice(h.indexOf('function matchingSamples('),h.indexOf('\nfunction refreshCases'));
+const match=new Function(source+';return matchingSamples')();const rows=(await (await worker.fetch(new Request('https://test.example/api/samples',{headers:{'oai-authenticated-user-id':'search-test'}}),{})).json()).rows;
+assert.equal(match(rows,'').length,41);for(const row of rows){assert(match(rows,row.record_id).some(x=>x.record_id===row.record_id));assert(match(rows,row.title).some(x=>x.record_id===row.record_id));}
+assert.equal(match(rows,'不存在的案例-xyz987').length,0);assert.equal(match(rows,'glassdoor').length,11);assert.equal(match(rows,'GLASSDOOR').length,11);assert(match(rows,'Glassdoor stressful').some(x=>x.record_id==='GD-001'));console.log('41 case IDs and titles searchable; platform, body, multi-keyword, case folding, empty and no-result checks passed.');

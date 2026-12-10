@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import worker,{validate} from './worker/index.js';
+const origin='https://test.example';const invoke=(body,headers={})=>worker.fetch(new Request(origin+'/api/analyze',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','oai-authenticated-user-id':'test',...headers},body:JSON.stringify(body)}),{});
+assert.equal((await worker.fetch(new Request(origin),{})).status,200);
+const samples=await (await worker.fetch(new Request(origin+'/api/samples',{headers:{'oai-authenticated-user-id':'test'}}),{})).json();assert.equal(samples.rows.length,41);
+assert.equal((await invoke({title:'t'},{Origin:'https://evil.example'})).status,403);
+assert.equal((await invoke({title:'t'},{'oai-authenticated-user-id':''})).status,401);
+assert.equal((await invoke({title:'t',text:'x'.repeat(24001)})).status,400);
+assert.equal((await invoke({title:'t'})).status,503);
+const parsed={evaluation:'负面',risk_level:'需要关注',evaluation_reason:'r',risk_reason:'r',suggested_action:'a',uncertainties:[],evidence:['no response']};
+assert(validate({title:'',text:'There was no response'},parsed));assert(!validate({title:'',text:'positive'},parsed));assert(!validate({title:'',text:'x'},{...parsed,evidence:[]}));
+const originalFetch=globalThis.fetch;let calls=0;globalThis.fetch=async(url,options)=>{assert.equal(options.redirect,'manual','Cloud runtime only supports follow/manual');calls++;return Response.json({model:'qwen3.7-plus',choices:[{message:{content:JSON.stringify(parsed)},finish_reason:'stop'}],usage:{total_tokens:10}})};
+const goodEnv={MODEL_KEY:'test-secret',MODEL_BASE:'https://ws-rkj07p3s6r4jumew.cn-beijing.maas.aliyuncs.com'};
+const req=new Request(origin+'/api/analyze',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','oai-authenticated-user-id':'paid-test'},body:JSON.stringify({title:'t',text:'no response'})});
+const answer=await (await worker.fetch(req,goodEnv)).json();assert.equal(answer.validated,true);assert.equal(calls,1);assert(!JSON.stringify(answer).includes('test-secret'));globalThis.fetch=originalFetch;
+console.log('Passed: page, 41 samples, CSRF, authenticated-user auth, input bounds, missing key, evidence matching, mocked model success, key exclusion.');

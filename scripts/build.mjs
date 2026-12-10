@@ -1,0 +1,1 @@
+import fs from 'node:fs/promises';await fs.mkdir('dist/server',{recursive:true});await fs.copyFile('worker/index.js','dist/server/index.js');console.log('Worker build ready; GitHub Pages serves public/ only.');

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.dev.vars
+private_records/
+*.tar.gz
+.openai/
+.DS_Store
+test-all-live.mjs
+dist/
