@@ -2,7 +2,7 @@
 
 源码仓库：https://github.com/mliu0149-web/recruitment-reputation-monitor
 
-围绕京东海外招聘反馈，按“采集 → 保存原文 → 搜索 → 逐条AI打标 → 人工复审 → 导出报告”组织测试。
+围绕京东海外招聘反馈，按“采集 → 保存原文 → 搜索 → 逐条AI打标 → 人工复审 → 导出报告”组织测试。 
 
 - [在线AI Demo](https://jd-recruitment-ai-alert-prototype.m3167650.chatgpt.site/)
 - [口碑数据看板](https://jd-overseas-recruitment-review-20261209.m3167650.chatgpt.site/)
